@@ -18,4 +18,6 @@ public interface UserCredentialRepository extends JpaRepository<UserCredential, 
     Optional
             <UserCredential> findByLoginIdentifier(@Param("loginIdentifier") String loginIdentifier,
                                                    @Param("authProvider") AuthProvider authProvider);
+
+    boolean existsByPhoneNumber(String phoneNumber);
 }

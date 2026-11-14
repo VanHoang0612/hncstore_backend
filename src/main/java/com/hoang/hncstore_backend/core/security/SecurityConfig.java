@@ -34,10 +34,11 @@ public class SecurityConfig {
 
 
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/auth/register",
-            "/auth/login",
-            "/auth/verify-email",
-            "/auth/refresh-token"
+            "/api/v1/auth/register",
+            "/api/v1/auth/login",
+            "/api/v1/auth/verify-email",
+            "/api/v1/auth/refresh-token",
+            "/api/v1/auth/send-registration-otp"
     };
 
     CustomUserDetailsService userDetailsService;
@@ -52,6 +53,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS)
+                        .permitAll()
+                        .requestMatchers("/h2-console/**")
                         .permitAll()
                         .anyRequest()
                         .authenticated()

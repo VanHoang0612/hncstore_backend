@@ -6,7 +6,12 @@ import jakarta.validation.constraints.Size;
 public record RegisterRequest(
         @NotBlank(message = "validation.not_blank")
         @Size(min = 10, max = 10, message = "validation.size")
-        String phoneNumber
+        String phoneNumber,
+
+        @Size(min = 6, max = 6, message = "validation.size")
+        String otp,
+
+        String password
 ) {
 
 }

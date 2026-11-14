@@ -2,30 +2,30 @@ package com.hoang.hncstore_backend.iam.service;
 
 import com.hoang.hncstore_backend.core.cache.RedisService;
 import com.hoang.hncstore_backend.core.exception.BusinessException;
-import com.hoang.hncstore_backend.iam.constants.PrefixConstants;
+import com.hoang.hncstore_backend.iam.constants.RedisConstants;
 import com.hoang.hncstore_backend.iam.dto.auth.OtpSession;
 import com.hoang.hncstore_backend.iam.dto.auth.SessionData;
 import com.hoang.hncstore_backend.iam.enums.AuthCode;
 import com.hoang.hncstore_backend.iam.enums.OtpPurpose;
 import com.hoang.hncstore_backend.iam.utils.OtpUtils;
+import com.hoang.hncstore_backend.notification.utils.DataNormalize;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class OtpService {
-    private static final Duration DEFAULT_TTL_IN_MINUTES = Duration.ofMinutes(5);
+    public static final Duration DEFAULT_TTL_IN_MINUTES = Duration.ofMinutes(5);
     private final ObjectMapper objectMapper;
     private final RedisService redisService;
 
-    public OtpSession createSession(String contact, OtpPurpose purpose) {
-        String sessionId = UUID.randomUUID().toString();
+    public OtpSession createOtpSession(String contact, OtpPurpose purpose) {
+        String sessionId = DataNormalize.normalizePhoneNumber(contact);
         String redisKey = buildOtpRedisKey(sessionId);
 
         SessionData sessionData = SessionData.builder()
@@ -37,11 +37,10 @@ public class OtpService {
 
         String jsonValue = objectMapper.writeValueAsString(sessionData);
         redisService.set(redisKey, jsonValue, DEFAULT_TTL_IN_MINUTES);
-
+        log.info(jsonValue);
         return OtpSession.builder()
                 .sessionId(sessionId)
                 .otp(sessionData.otp())
-                .ttlInMinutes(DEFAULT_TTL_IN_MINUTES.toString())
                 .build();
 
     }
@@ -88,7 +87,7 @@ public class OtpService {
     }
 
     private String buildOtpRedisKey(String key) {
-        return PrefixConstants.OTP_PREFIX + PrefixConstants.SESSION_PREFIX + key;
+        return RedisConstants.OTP_PREFIX + RedisConstants.SESSION_PREFIX + key;
     }
 
 }

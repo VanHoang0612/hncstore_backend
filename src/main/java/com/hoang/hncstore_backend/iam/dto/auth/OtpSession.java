@@ -5,8 +5,7 @@ import lombok.Builder;
 @Builder
 public record OtpSession(
         String sessionId,
-        String otp,
-        String ttlInMinutes
+        String otp
 ) {
 
 }
