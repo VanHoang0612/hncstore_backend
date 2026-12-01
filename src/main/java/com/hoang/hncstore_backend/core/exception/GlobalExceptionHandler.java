@@ -1,5 +1,6 @@
 package com.hoang.hncstore_backend.core.exception;
 
+import com.hoang.hncstore_backend.core.enums.AuthenticationCode;
 import com.hoang.hncstore_backend.core.enums.CommonCode;
 import com.hoang.hncstore_backend.core.hepler.Translator;
 import com.hoang.hncstore_backend.core.response.ApiResponse;
@@ -8,6 +9,11 @@ import com.hoang.hncstore_backend.core.response.ResponseHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -65,5 +71,28 @@ public class GlobalExceptionHandler {
                 .sorted(Comparator.comparing(ErrorDetail::field))
                 .toList();
         return responseHelper.buildFailure(CommonCode.VALIDATION_FAIL, errorDetails);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAuthenticationException(AuthenticationException ex) {
+        AuthenticationCode authCode = mapAuthCode(ex);
+        log.warn("Authentication Exception [Code: {}] - Type: {} - Message: {}",
+                authCode.getCode(),
+                ex.getClass().getSimpleName(),
+                ex.getMessage());
+        return responseHelper.buildFailure(authCode, null);
+    }
+
+    private AuthenticationCode mapAuthCode(AuthenticationException ex) {
+        if (ex instanceof DisabledException) {
+            return AuthenticationCode.ACCOUNT_DISABLED;
+        }
+        if (ex instanceof LockedException) {
+            return AuthenticationCode.ACCOUNT_LOCKED;
+        }
+        if (ex instanceof BadCredentialsException || ex instanceof UsernameNotFoundException) {
+            return AuthenticationCode.UNAUTHORIZED;
+        }
+        return AuthenticationCode.UNAUTHORIZED;
     }
 }
