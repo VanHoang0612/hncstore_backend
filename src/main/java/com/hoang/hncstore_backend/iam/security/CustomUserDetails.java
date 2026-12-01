@@ -2,6 +2,8 @@ package com.hoang.hncstore_backend.iam.security;
 
 import com.hoang.hncstore_backend.iam.entity.User;
 import com.hoang.hncstore_backend.iam.entity.UserCredential;
+import com.hoang.hncstore_backend.iam.enums.CredentialStatus;
+import com.hoang.hncstore_backend.iam.enums.UserStatus;
 import lombok.Getter;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +43,19 @@ public class CustomUserDetails implements UserDetails {
     public @Nullable String getPassword() {
         return userCredential.getPassword();
     }
+
+    @Override
+    public boolean isEnabled() {
+        boolean userActive = user != null && user.getStatus() == UserStatus.ACTIVE;
+        boolean credentialActive = userCredential.getStatus() == CredentialStatus.ACTIVE;
+        return userActive && credentialActive;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return user != null && user.getStatus() != UserStatus.LOCKED;
+    }
+
 
     @Override
     @NonNull
