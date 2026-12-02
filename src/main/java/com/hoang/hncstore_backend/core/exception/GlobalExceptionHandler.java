@@ -91,7 +91,7 @@ public class GlobalExceptionHandler {
             return AuthenticationCode.ACCOUNT_LOCKED;
         }
         if (ex instanceof BadCredentialsException || ex instanceof UsernameNotFoundException) {
-            return AuthenticationCode.UNAUTHORIZED;
+            return AuthenticationCode.INVALID_CREDENTIALS;
         }
         return AuthenticationCode.UNAUTHORIZED;
     }

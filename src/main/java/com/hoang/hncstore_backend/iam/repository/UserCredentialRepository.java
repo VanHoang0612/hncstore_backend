@@ -12,7 +12,7 @@ import java.util.Optional;
 @Repository
 public interface UserCredentialRepository extends JpaRepository<UserCredential, Long> {
 
-    @Query("SELECT uc FROM UserCredential uc JOIN FETCH uc.user u JOIN FETCH u.roles " +
+    @Query("SELECT uc FROM UserCredential uc JOIN FETCH uc.user u LEFT JOIN FETCH u.roles " +
             "WHERE (uc.username = :loginIdentifier OR uc.phoneNumber=:loginIdentifier) " +
             "AND uc.provider = :authProvider")
     Optional

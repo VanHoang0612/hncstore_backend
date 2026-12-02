@@ -8,11 +8,11 @@ import org.springframework.http.HttpStatus;
 @AllArgsConstructor
 @Getter
 public enum AuthenticationCode implements ResponseCode {
-    ACCOUNT_DISABLED("account.disabled", "ACCOUNT_DISABLED", HttpStatus.FORBIDDEN),
-    ACCOUNT_LOCKED("account.locked", "ACCOUNT_LOCKED", HttpStatus.FORBIDDEN),
-    UNAUTHORIZED("unauthorized", "UNAUTHORIZED", HttpStatus.UNAUTHORIZED),
+    ACCOUNT_DISABLED("auth.error.account.disabled", "ACCOUNT-DISABLED", HttpStatus.FORBIDDEN),
+    ACCOUNT_LOCKED("auth.error.account.locked", "ACCOUNT-LOCKED", HttpStatus.FORBIDDEN),
+    UNAUTHORIZED("auth.error.unauthorized", "UNAUTHORIZED", HttpStatus.UNAUTHORIZED),
 
-    ;
+    INVALID_CREDENTIALS("auth.error.invalid_credentials", "INVALID-CREDENTIALS", HttpStatus.UNAUTHORIZED);
 
     private final String messageKey;
     private final String code;
