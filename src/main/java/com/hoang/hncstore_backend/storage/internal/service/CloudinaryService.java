@@ -1,6 +1,7 @@
 package com.hoang.hncstore_backend.storage.internal.service;
 
 import com.cloudinary.Cloudinary;
+import com.cloudinary.Url;
 import com.hoang.hncstore_backend.core.enums.CommonCode;
 import com.hoang.hncstore_backend.core.exception.BaseException;
 import com.hoang.hncstore_backend.storage.dto.UploadSignatureResponse;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -57,9 +59,14 @@ public class CloudinaryService {
     }
 
     public String getImageUrl(String publicId, String version) {
-        return cloudinary.url()
-                .version(version)
-                .generate(publicId);
+        if (!StringUtils.hasText(publicId)) {
+            return null;
+        }
+        Url urlBuilder = cloudinary.url();
+        if (StringUtils.hasText(version)) {
+            urlBuilder.version(version);
+        }
+        return urlBuilder.generate(publicId);
     }
 
     public UploadSignatureResponse generateUploadSignature(String folder, String publicId) {
