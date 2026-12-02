@@ -7,4 +7,17 @@ public class DataNormalize {
         }
         return phoneNumber.trim();
     }
+
+    public static String normalizeIdentifier(String rawIdentifier) {
+        String trimmed = rawIdentifier == null ? "" : rawIdentifier.trim();
+        if (isPhoneNumber(trimmed)) {
+            return DataNormalize.normalizePhoneNumber(trimmed);
+        }
+        return trimmed.toLowerCase();
+    }
+
+    private static boolean isPhoneNumber(String value) {
+        return value.matches("^\\+?\\d[\\d\\s-]{6,}$");
+    }
+
 }

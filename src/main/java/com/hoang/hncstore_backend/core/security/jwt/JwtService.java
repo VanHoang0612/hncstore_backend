@@ -121,8 +121,12 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public long getAccessTokenExpiry() {
+    public long getAccessTokenExpiryMs() {
         return accessExpirationMs;
+    }
+
+    public long getRefreshTokenExpiryMs() {
+        return refreshExpirationMs;
     }
 
     public boolean isRefreshTokenValid(String refreshToken) {
