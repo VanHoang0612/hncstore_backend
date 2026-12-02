@@ -10,10 +10,10 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.util.StringUtils;
 
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
 @Getter
@@ -30,13 +30,16 @@ public class CustomUserDetails implements UserDetails {
     @Override
     @NonNull
     public String getUsername() {
-        if (userCredential.getUsername() != null) {
+        if (StringUtils.hasText(userCredential.getUsername())) {
             return userCredential.getUsername();
         }
-        if (userCredential.getEmail() != null) {
+        if (StringUtils.hasText(userCredential.getPhoneNumber())) {
+            return userCredential.getPhoneNumber();
+        }
+        if (StringUtils.hasText(userCredential.getEmail())) {
             return userCredential.getEmail();
         }
-        return Objects.requireNonNull(userCredential.getProviderId(), "No identifier found");
+        throw new IllegalArgumentException("No identifier found");
     }
 
     @Override
@@ -61,6 +64,9 @@ public class CustomUserDetails implements UserDetails {
     @NonNull
     public Collection<? extends GrantedAuthority> getAuthorities() {
         Set<GrantedAuthority> authorities = new HashSet<>();
+        if (user.getRoles() == null || user.getRoles().isEmpty()) {
+            return authorities;
+        }
         user.getRoles().forEach(role -> {
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
             role.getPermissions().forEach(permission ->
