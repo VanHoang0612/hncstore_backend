@@ -103,7 +103,7 @@ public class AuthService {
     }
 
     public AuthSessionResult login(@Valid LoginRequest request) {
-        String identifier = DataNormalize.normalizeIdentifier(request.phoneNumber());
+        String identifier = DataNormalize.normalizeIdentifier(request.loginId());
         log.info("identifier: {}", identifier);
         Authentication authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(identifier, request.password())
