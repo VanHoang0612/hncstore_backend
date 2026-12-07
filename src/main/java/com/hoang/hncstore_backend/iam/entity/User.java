@@ -78,4 +78,21 @@ public class User {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     Set<UserCredential> credentials = new HashSet<>();
+
+
+    public void addRole(Role role) {
+        if (this.roles == null) {
+            this.roles = new HashSet<>();
+        }
+        roles.add(role);
+    }
+
+    public void addCredential(UserCredential credential) {
+        if (this.credentials == null) {
+            this.credentials = new HashSet<>();
+        }
+        this.credentials.add(credential);
+        credential.setUser(this);
+    }
+
 }

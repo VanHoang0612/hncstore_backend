@@ -20,4 +20,6 @@ public interface UserCredentialRepository extends JpaRepository<UserCredential, 
                                                    @Param("authProvider") AuthProvider authProvider);
 
     boolean existsByPhoneNumber(String phoneNumber);
+
+    boolean existsByUsername(String admin);
 }

@@ -5,9 +5,10 @@ import lombok.Getter;
 
 @AllArgsConstructor
 @Getter
-public enum PermissionEnums {
-    CREATE_USER("Tao nguoi dung"),
-    ;
+public enum PermissionEnum {
+    ROLE_CREATE("Tao vai tro"),
+    ROLE_UPDATE("Cap nhat vai tro"),
+    ROLE_DELETE("Xoa vai tro");
 
     private final String description;
 
