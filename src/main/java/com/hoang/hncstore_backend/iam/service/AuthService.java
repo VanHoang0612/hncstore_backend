@@ -1,5 +1,6 @@
 package com.hoang.hncstore_backend.iam.service;
 
+import com.hoang.hncstore_backend.core.enums.CommonCode;
 import com.hoang.hncstore_backend.core.exception.BusinessException;
 import com.hoang.hncstore_backend.core.security.jwt.JwtService;
 import com.hoang.hncstore_backend.iam.dto.auth.OtpSession;
@@ -8,10 +9,12 @@ import com.hoang.hncstore_backend.iam.dto.auth.request.LoginRequest;
 import com.hoang.hncstore_backend.iam.dto.auth.request.RegisterRequest;
 import com.hoang.hncstore_backend.iam.dto.auth.request.SendRegistratorOtpRequest;
 import com.hoang.hncstore_backend.iam.dto.auth.response.LoginResponse;
+import com.hoang.hncstore_backend.iam.entity.Role;
 import com.hoang.hncstore_backend.iam.entity.User;
 import com.hoang.hncstore_backend.iam.entity.UserCredential;
 import com.hoang.hncstore_backend.iam.enums.*;
 import com.hoang.hncstore_backend.iam.mapper.UserMapper;
+import com.hoang.hncstore_backend.iam.repository.RoleRepository;
 import com.hoang.hncstore_backend.iam.repository.UserCredentialRepository;
 import com.hoang.hncstore_backend.iam.repository.UserRepository;
 import com.hoang.hncstore_backend.iam.security.CustomUserDetails;
@@ -30,9 +33,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -49,6 +50,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final UserMapper userMapper;
     private final StorageModuleApi storageModuleApi;
+    private final RoleRepository roleRepository;
 
     public void sendRegistratorOtp(SendRegistratorOtpRequest request) {
         String normalizedPhoneNumber = DataNormalize.normalizePhoneNumber(request.phoneNumber());
@@ -82,17 +84,20 @@ public class AuthService {
                 userCredentialRepository.save(userCredential);
             } else {
                 // tai user va tai khoan moi
+
+                Role customerRole = roleRepository.findByName(RoleEnum.CUSTOMER.name())
+                        .orElseThrow(() -> new BusinessException(CommonCode.NOT_FOUND_WITH, "Role", "name",
+                                RoleEnum.CUSTOMER.name()));
+
                 user = User.builder()
                         .phoneNumber(phoneNumber)
                         .status(UserStatus.ACTIVE)
                         .build();
 
+                user.addRole(customerRole);
+
                 userCredential.setUser(user);
-
-                Set<UserCredential> credentials = new HashSet<>();
-                credentials.add(userCredential);
-                user.setCredentials(credentials);
-
+                user.addCredential(userCredential);
                 userRepository.save(user);
             }
 
