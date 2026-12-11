@@ -1,4 +1,4 @@
-package com.hoang.hncstore_backend.iam.service;
+package com.hoang.hncstore_backend.auth.service;
 
 import com.hoang.hncstore_backend.core.enums.CommonCode;
 import com.hoang.hncstore_backend.core.exception.BusinessException;

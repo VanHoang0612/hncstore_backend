@@ -9,7 +9,7 @@ import java.time.Duration;
 @Service
 @RequiredArgsConstructor
 public class RedisService {
-    
+
     private final StringRedisTemplate redisTemplate;
 
     public void set(String key, String value, Duration ttl) {

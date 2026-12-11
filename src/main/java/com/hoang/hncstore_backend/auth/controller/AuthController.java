@@ -1,5 +1,6 @@
-package com.hoang.hncstore_backend.iam.controller;
+package com.hoang.hncstore_backend.auth.controller;
 
+import com.hoang.hncstore_backend.auth.service.AuthService;
 import com.hoang.hncstore_backend.core.response.ApiResponse;
 import com.hoang.hncstore_backend.core.response.ResponseHelper;
 import com.hoang.hncstore_backend.iam.dto.auth.request.AuthSessionResult;
@@ -8,7 +9,6 @@ import com.hoang.hncstore_backend.iam.dto.auth.request.RegisterRequest;
 import com.hoang.hncstore_backend.iam.dto.auth.request.SendRegistratorOtpRequest;
 import com.hoang.hncstore_backend.iam.dto.auth.response.LoginResponse;
 import com.hoang.hncstore_backend.iam.enums.AuthCode;
-import com.hoang.hncstore_backend.iam.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
