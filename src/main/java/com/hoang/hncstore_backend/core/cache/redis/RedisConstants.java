@@ -1,4 +1,4 @@
-package com.hoang.hncstore_backend.core.cache;
+package com.hoang.hncstore_backend.core.cache.redis;
 
 public class RedisConstants {
     public static final String OTP_PREFIX = "otp:";

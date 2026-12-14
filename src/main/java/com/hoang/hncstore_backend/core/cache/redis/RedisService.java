@@ -1,4 +1,4 @@
-package com.hoang.hncstore_backend.core.cache;
+package com.hoang.hncstore_backend.core.cache.redis;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;

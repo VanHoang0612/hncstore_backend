@@ -59,4 +59,9 @@ public class AuthController {
         return responseHelper.buildSuccess(AuthCode.LOGIN_SUCCESS, null, loginResponse);
     }
 
+    @PostMapping("/oauth2/exchange")
+    public ResponseEntity<ApiResponse<LoginResponse>> exchange() {
+        return null;
+    }
+
 }

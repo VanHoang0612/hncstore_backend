@@ -19,7 +19,13 @@ public interface UserCredentialRepository extends JpaRepository<UserCredential, 
             <UserCredential> findByLoginIdentifier(@Param("loginIdentifier") String loginIdentifier,
                                                    @Param("authProvider") AuthProvider authProvider);
 
-    boolean existsByPhoneNumber(String phoneNumber);
+    Optional<UserCredential> findByProviderAndProviderId(AuthProvider authProvider, String providerId);
 
-    boolean existsByUsername(String admin);
+    Optional<UserCredential> findByEmail(String email);
+
+    @Query("""
+            SELECT uc FROM UserCredential uc JOIN FETCH uc.user u LEFT JOIN FETCH u.roles 
+            WHERE uc.provider = :authProvider AND uc.providerId = :providerId
+            """)
+    Optional<UserCredential> findByProviderAndProviderIdWithUser(AuthProvider authProvider, String providerId);
 }

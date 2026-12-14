@@ -59,6 +59,7 @@ public class SecurityConfig {
                         .anyRequest()
                         .authenticated()
                 )
+                .oauth2Login(oauth2 -> oauth2.loginPage("/oauth2/authorization/google"))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))

@@ -27,14 +27,8 @@ public class UserCredential {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
-    @Column(unique = true)
-    String username;
-
-    @Column(nullable = false)
+    @Column(nullable = true)
     String password;
-
-    @Column(unique = true)
-    String phoneNumber;
 
     @Column(unique = true)
     String email;

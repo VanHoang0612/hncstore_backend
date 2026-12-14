@@ -32,6 +32,9 @@ public class User {
     @Setter(AccessLevel.NONE)
     UUID id;
 
+    @Column(unique = true)
+    String username;
+
     @Column(unique = true, nullable = false)
     String phoneNumber;
 
