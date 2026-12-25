@@ -1,78 +1,54 @@
 package com.hoang.hncstore_backend.iam.security;
 
-import com.hoang.hncstore_backend.iam.entity.User;
-import com.hoang.hncstore_backend.iam.entity.UserCredential;
-import com.hoang.hncstore_backend.iam.enums.CredentialStatus;
-import com.hoang.hncstore_backend.iam.enums.UserStatus;
+import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.experimental.FieldDefaults;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.util.StringUtils;
 
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Builder
 public class CustomUserDetails implements UserDetails {
 
-    private final User user;
-    private final UserCredential userCredential;
-
-    public CustomUserDetails(UserCredential userCredential) {
-        this.userCredential = userCredential;
-        this.user = userCredential.getUser();
-    }
+    UUID userId;
+    String username;
+    String password;
+    boolean isEnabled;
+    boolean isAccountNonLocked;
+    Set<GrantedAuthority> authorities;
 
     @Override
     @NonNull
     public String getUsername() {
-        if (StringUtils.hasText(userCredential.getUsername())) {
-            return userCredential.getUsername();
-        }
-        if (StringUtils.hasText(userCredential.getPhoneNumber())) {
-            return userCredential.getPhoneNumber();
-        }
-        if (StringUtils.hasText(userCredential.getEmail())) {
-            return userCredential.getEmail();
-        }
-        throw new IllegalArgumentException("No identifier found");
+        return username;
     }
 
     @Override
     public @Nullable String getPassword() {
-        return userCredential.getPassword();
+        return password;
     }
 
     @Override
     public boolean isEnabled() {
-        boolean userActive = user != null && user.getStatus() == UserStatus.ACTIVE;
-        boolean credentialActive = userCredential.getStatus() == CredentialStatus.ACTIVE;
-        return userActive && credentialActive;
+        return isEnabled;
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return user != null && user.getStatus() != UserStatus.LOCKED;
+        return isAccountNonLocked;
     }
 
 
     @Override
     @NonNull
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        Set<GrantedAuthority> authorities = new HashSet<>();
-        if (user.getRoles() == null || user.getRoles().isEmpty()) {
-            return authorities;
-        }
-        user.getRoles().forEach(role -> {
-            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
-            role.getPermissions().forEach(permission ->
-                    authorities.add(new SimpleGrantedAuthority(permission.getName()))
-            );
-        });
+    public Set<GrantedAuthority> getAuthorities() {
         return authorities;
     }
 }

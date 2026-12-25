@@ -4,12 +4,13 @@ import com.hoang.hncstore_backend.core.enums.CommonCode;
 import com.hoang.hncstore_backend.core.enums.StorageFolder;
 import com.hoang.hncstore_backend.core.exception.BusinessException;
 import com.hoang.hncstore_backend.core.hepler.SlugHelper;
-import com.hoang.hncstore_backend.iam.dto.user.request.UserCreateRequest;
-import com.hoang.hncstore_backend.iam.dto.user.request.UserUpdateAvatarRequest;
-import com.hoang.hncstore_backend.iam.dto.user.request.UserUpdateRequest;
-import com.hoang.hncstore_backend.iam.dto.user.response.UserDetailsResponse;
-import com.hoang.hncstore_backend.iam.dto.user.response.UserResponse;
-import com.hoang.hncstore_backend.iam.dto.user.response.UserUpdateAvatarResponse;
+import com.hoang.hncstore_backend.core.utils.UsernameUtils;
+import com.hoang.hncstore_backend.iam.dto.request.UserCreateRequest;
+import com.hoang.hncstore_backend.iam.dto.request.UserUpdateAvatarRequest;
+import com.hoang.hncstore_backend.iam.dto.request.UserUpdateRequest;
+import com.hoang.hncstore_backend.iam.dto.response.UserDetailsResponse;
+import com.hoang.hncstore_backend.iam.dto.response.UserResponse;
+import com.hoang.hncstore_backend.iam.dto.response.UserUpdateAvatarResponse;
 import com.hoang.hncstore_backend.iam.entity.User;
 import com.hoang.hncstore_backend.iam.enums.UserLabel;
 import com.hoang.hncstore_backend.iam.mapper.UserMapper;
@@ -128,6 +129,16 @@ public class UserService {
             return storageModuleApi.getImageUrl(user.getAvatarPath(), user.getAvatarVersion());
         }
         return null;
+    }
+
+    public String generateUniqueUsername() {
+        for (int attempt = 0; attempt < 10; attempt++) {
+            String username = UsernameUtils.randomCandidate();
+            if (!userRepository.existsByUsernameIgnoreCase(username)) {
+                return username;
+            }
+        }
+        return UsernameUtils.uuidFallbackCandidate();
     }
 
 

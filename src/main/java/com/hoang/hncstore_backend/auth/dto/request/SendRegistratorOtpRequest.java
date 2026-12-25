@@ -1,4 +1,4 @@
-package com.hoang.hncstore_backend.iam.dto.auth.request;
+package com.hoang.hncstore_backend.auth.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

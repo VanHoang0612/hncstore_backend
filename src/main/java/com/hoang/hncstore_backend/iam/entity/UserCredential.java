@@ -1,6 +1,6 @@
 package com.hoang.hncstore_backend.iam.entity;
 
-import com.hoang.hncstore_backend.iam.enums.AuthProvider;
+import com.hoang.hncstore_backend.auth.enums.AuthProvider;
 import com.hoang.hncstore_backend.iam.enums.CredentialStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -27,14 +27,8 @@ public class UserCredential {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
-    @Column(unique = true)
-    String username;
-
-    @Column(nullable = false)
+    @Column(nullable = true)
     String password;
-
-    @Column(unique = true)
-    String phoneNumber;
 
     @Column(unique = true)
     String email;

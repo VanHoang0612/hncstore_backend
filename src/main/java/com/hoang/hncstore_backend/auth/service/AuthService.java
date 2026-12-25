@@ -1,18 +1,24 @@
 package com.hoang.hncstore_backend.auth.service;
 
+import com.hoang.hncstore_backend.auth.dto.OAuth2ExchangePayload;
+import com.hoang.hncstore_backend.auth.dto.OtpSession;
+import com.hoang.hncstore_backend.auth.dto.request.*;
+import com.hoang.hncstore_backend.auth.dto.response.LoginResponse;
+import com.hoang.hncstore_backend.auth.enums.AuthCode;
+import com.hoang.hncstore_backend.auth.enums.AuthProvider;
+import com.hoang.hncstore_backend.auth.enums.OtpPurpose;
+import com.hoang.hncstore_backend.core.cache.redis.RedisConstants;
+import com.hoang.hncstore_backend.core.cache.redis.RedisService;
 import com.hoang.hncstore_backend.core.enums.CommonCode;
 import com.hoang.hncstore_backend.core.exception.BusinessException;
 import com.hoang.hncstore_backend.core.security.jwt.JwtService;
-import com.hoang.hncstore_backend.iam.dto.auth.OtpSession;
-import com.hoang.hncstore_backend.iam.dto.auth.request.AuthSessionResult;
-import com.hoang.hncstore_backend.iam.dto.auth.request.LoginRequest;
-import com.hoang.hncstore_backend.iam.dto.auth.request.RegisterRequest;
-import com.hoang.hncstore_backend.iam.dto.auth.request.SendRegistratorOtpRequest;
-import com.hoang.hncstore_backend.iam.dto.auth.response.LoginResponse;
 import com.hoang.hncstore_backend.iam.entity.Role;
 import com.hoang.hncstore_backend.iam.entity.User;
 import com.hoang.hncstore_backend.iam.entity.UserCredential;
-import com.hoang.hncstore_backend.iam.enums.*;
+import com.hoang.hncstore_backend.iam.enums.CredentialStatus;
+import com.hoang.hncstore_backend.iam.enums.RoleEnum;
+import com.hoang.hncstore_backend.iam.enums.UserLabel;
+import com.hoang.hncstore_backend.iam.enums.UserStatus;
 import com.hoang.hncstore_backend.iam.mapper.UserMapper;
 import com.hoang.hncstore_backend.iam.repository.RoleRepository;
 import com.hoang.hncstore_backend.iam.repository.UserCredentialRepository;
@@ -32,6 +38,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Optional;
 
@@ -51,6 +58,9 @@ public class AuthService {
     private final UserMapper userMapper;
     private final StorageModuleApi storageModuleApi;
     private final RoleRepository roleRepository;
+    private final RedisService redisService;
+    private final ObjectMapper objectMapper;
+
 
     public void sendRegistratorOtp(SendRegistratorOtpRequest request) {
         String normalizedPhoneNumber = DataNormalize.normalizePhoneNumber(request.phoneNumber());
@@ -65,13 +75,12 @@ public class AuthService {
         String phoneNumber = DataNormalize.normalizePhoneNumber(request.phoneNumber());
 //        boolean isValidOtp = otpService.verifyOtp(phoneNumber, request.otp());
         if (true) {
-            if (userCredentialRepository.existsByPhoneNumber((phoneNumber))) {
+            if (userRepository.existsByPhoneNumber((phoneNumber))) {
                 throw new BusinessException(AuthCode.REGISTERED, UserLabel.PHONE_NUMBER);
             }
             User user;
             Optional<User> existingUserOpt = userRepository.findByPhoneNumber(phoneNumber);
             UserCredential userCredential = UserCredential.builder()
-                    .phoneNumber(phoneNumber)
                     .password(passwordEncoder.encode(request.password()))
                     .provider(AuthProvider.LOCAL)
                     .status(CredentialStatus.ACTIVE)
@@ -116,7 +125,9 @@ public class AuthService {
 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
 
-        User user = userDetails.getUser();
+        assert userDetails != null;
+        User user =
+                userRepository.findByUsername(userDetails.getUsername()).orElseThrow(() -> new BusinessException(AuthCode.UNAUTHORIZED, null));
         String accessToken = jwtService.generateAccessToken(userDetails);
         String refreshToken = jwtService.generateRefreshToken(userDetails);
 
@@ -131,6 +142,33 @@ public class AuthService {
         return AuthSessionResult.builder()
                 .loginResponse(response)
                 .refreshToken(refreshToken)
+                .refreshTokenExpiresInSeconds(jwtService.getRefreshTokenExpiryMs() / 1000)
+                .build();
+    }
+
+    public AuthSessionResult exchange(ExchangeRequest request) {
+        String code = request.code();
+        String redisKey = RedisConstants.OAUTH2_PREFIX + RedisConstants.EXCHANGE_PREFIX + code;
+        String rawPayload = redisService.getAndDelete(redisKey);
+        if (rawPayload == null) {
+            throw new BusinessException(AuthCode.INVALID_CODE, null);
+        }
+        OAuth2ExchangePayload payload = objectMapper.readValue(rawPayload, OAuth2ExchangePayload.class);
+        User user =
+                userRepository.findById(payload.userId()).orElseThrow(() -> new BusinessException(AuthCode.UNAUTHORIZED, null));
+
+        String avatarUrl = storageModuleApi.getImageUrl(user.getAvatarPath(),
+                user.getAvatarVersion());
+
+        LoginResponse response = LoginResponse.builder()
+                .accessToken(payload.accessToken())
+                .accessTokenExpiresInSeconds(jwtService.getAccessTokenExpiryMs() / 1000)
+                .user(userMapper.toPublicResponse(user, avatarUrl))
+                .build();
+
+        return AuthSessionResult.builder()
+                .loginResponse(response)
+                .refreshToken(payload.refreshToken())
                 .refreshTokenExpiresInSeconds(jwtService.getRefreshTokenExpiryMs() / 1000)
                 .build();
     }

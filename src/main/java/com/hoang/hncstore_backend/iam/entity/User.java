@@ -32,7 +32,10 @@ public class User {
     @Setter(AccessLevel.NONE)
     UUID id;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true)
+    String username;
+
+    @Column(unique = true)
     String phoneNumber;
 
     @Column(unique = true)
@@ -70,12 +73,14 @@ public class User {
     @LastModifiedBy
     String updatedBy;
 
+    @Builder.Default
     @ManyToMany
     @JoinTable(name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     Set<Role> roles = new HashSet<>();
 
+    @Builder.Default
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     Set<UserCredential> credentials = new HashSet<>();
 

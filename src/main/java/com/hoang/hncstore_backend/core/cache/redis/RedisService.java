@@ -1,4 +1,4 @@
-package com.hoang.hncstore_backend.core.cache;
+package com.hoang.hncstore_backend.core.cache.redis;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -22,6 +22,10 @@ public class RedisService {
 
     public void delete(String key) {
         redisTemplate.delete(key);
+    }
+
+    public String getAndDelete(String key) {
+        return redisTemplate.opsForValue().getAndDelete(key);
     }
 
     public boolean hasKey(String key) {

@@ -1,14 +1,11 @@
 package com.hoang.hncstore_backend.auth.controller;
 
+import com.hoang.hncstore_backend.auth.dto.request.*;
+import com.hoang.hncstore_backend.auth.dto.response.LoginResponse;
+import com.hoang.hncstore_backend.auth.enums.AuthCode;
 import com.hoang.hncstore_backend.auth.service.AuthService;
 import com.hoang.hncstore_backend.core.response.ApiResponse;
 import com.hoang.hncstore_backend.core.response.ResponseHelper;
-import com.hoang.hncstore_backend.iam.dto.auth.request.AuthSessionResult;
-import com.hoang.hncstore_backend.iam.dto.auth.request.LoginRequest;
-import com.hoang.hncstore_backend.iam.dto.auth.request.RegisterRequest;
-import com.hoang.hncstore_backend.iam.dto.auth.request.SendRegistratorOtpRequest;
-import com.hoang.hncstore_backend.iam.dto.auth.response.LoginResponse;
-import com.hoang.hncstore_backend.iam.enums.AuthCode;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +43,6 @@ public class AuthController {
             HttpServletResponse response
     ) {
         AuthSessionResult result = authService.login(request);
-        LoginResponse loginResponse = result.loginResponse();
 
         ResponseCookie refreshCookie =
                 ResponseCookie.from("refreshToken", result.refreshToken())
@@ -56,7 +52,25 @@ public class AuthController {
                         .maxAge(result.refreshTokenExpiresInSeconds())
                         .build();
         response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
-        return responseHelper.buildSuccess(AuthCode.LOGIN_SUCCESS, null, loginResponse);
+        return responseHelper.buildSuccess(AuthCode.LOGIN_SUCCESS, null, result.loginResponse());
+    }
+
+    @PostMapping("/oauth2/exchange")
+    public ResponseEntity<ApiResponse<LoginResponse>> exchange(
+            @Valid @RequestBody ExchangeRequest request,
+            HttpServletResponse response
+    ) {
+        AuthSessionResult result = authService.exchange(request);
+
+        ResponseCookie refreshCookie =
+                ResponseCookie.from("refreshToken", result.refreshToken())
+                        .httpOnly(true)
+                        .secure(false)
+                        .path("/api/v1/auth")
+                        .maxAge(result.refreshTokenExpiresInSeconds())
+                        .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+        return responseHelper.buildSuccess(AuthCode.LOGIN_SUCCESS, null, result.loginResponse());
     }
 
 }

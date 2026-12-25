@@ -1,4 +1,4 @@
-package com.hoang.hncstore_backend.iam.enums;
+package com.hoang.hncstore_backend.auth.enums;
 
 import com.hoang.hncstore_backend.core.response.ResponseCode;
 import lombok.AllArgsConstructor;
@@ -16,7 +16,9 @@ public enum AuthCode implements ResponseCode {
     OTP_EXPIRED("auth.error.otp_expired", "OTP-EXPIRED", HttpStatus.BAD_REQUEST),
     OTP_INVALID("auth.error.otp_invalid", "OTP-INVALID", HttpStatus.BAD_REQUEST),
     SESSION_NOT_VERIFIED("auth.error.session_not_verified", "SESSION_NOT_VERIFIED", HttpStatus.BAD_REQUEST),
-    LOGIN_SUCCESS("auth.success.login", "LOGIN-SUCCESS", HttpStatus.OK);
+    LOGIN_SUCCESS("auth.success.login", "LOGIN-SUCCESS", HttpStatus.OK),
+    INVALID_CODE("auth.error.invalid_code", "INVALID-CODE", HttpStatus.BAD_REQUEST),
+    ;
 
     private final String messageKey;
     private final String code;

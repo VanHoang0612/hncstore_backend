@@ -1,5 +1,7 @@
 package com.hoang.hncstore_backend.core.security;
 
+import com.hoang.hncstore_backend.auth.oauth2.CustomOidcUserService;
+import com.hoang.hncstore_backend.auth.oauth2.OAuth2AuthenticationSuccessHandler;
 import com.hoang.hncstore_backend.core.security.jwt.JwtAuthenticationEntryPoint;
 import com.hoang.hncstore_backend.core.security.jwt.JwtAuthenticationFilter;
 import com.hoang.hncstore_backend.iam.security.CustomUserDetailsService;
@@ -38,16 +40,20 @@ public class SecurityConfig {
             "/api/v1/auth/login",
             "/api/v1/auth/verify-email",
             "/api/v1/auth/refresh-token",
-            "/api/v1/auth/send-registration-otp"
+            "/api/v1/auth/send-registration-otp",
+            "/api/v1/auth/oauth2/exchange",
+            "/oauth2/**",
+            "/login/oauth2/**"
     };
 
     CustomUserDetailsService userDetailsService;
     JwtAuthenticationFilter jwtAuthenticationFilter;
     JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http
-    ) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   CustomOidcUserService customOidcUserService) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -58,6 +64,10 @@ public class SecurityConfig {
                         .permitAll()
                         .anyRequest()
                         .authenticated()
+                )
+                .oauth2Login(oauth2 -> oauth2
+                        .userInfoEndpoint(userInfo -> userInfo.oidcUserService(customOidcUserService))
+                        .successHandler(oAuth2AuthenticationSuccessHandler)
                 )
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

@@ -1,9 +1,9 @@
 package com.hoang.hncstore_backend.iam.seeder;
 
+import com.hoang.hncstore_backend.auth.enums.AuthProvider;
 import com.hoang.hncstore_backend.iam.entity.Role;
 import com.hoang.hncstore_backend.iam.entity.User;
 import com.hoang.hncstore_backend.iam.entity.UserCredential;
-import com.hoang.hncstore_backend.iam.enums.AuthProvider;
 import com.hoang.hncstore_backend.iam.enums.RoleEnum;
 import com.hoang.hncstore_backend.iam.enums.UserStatus;
 import com.hoang.hncstore_backend.iam.repository.RoleRepository;
@@ -31,13 +31,14 @@ public class UserSeeder implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         boolean userExists = userRepository.existsByEmail("admin@gmail.com")
-                || userCredentialRepository.existsByUsername("admin");
+                || userRepository.existsByUsername("admin");
 
         if (!userExists) {
             Role adminRole = roleRepository.findByName(RoleEnum.ADMIN.name())
                     .orElseThrow(() -> new IllegalStateException("Role ADMIN chưa được khởi tạo!"));
 
             User user = User.builder()
+                    .username("admin")
                     .phoneNumber("0123456789")
                     .email("admin@gmail.com")
                     .status(UserStatus.ACTIVE)
@@ -48,7 +49,6 @@ public class UserSeeder implements CommandLineRunner {
             user.addRole(adminRole);
 
             UserCredential userCredential = UserCredential.builder()
-                    .username("admin")
                     .password(passwordEncoder.encode("admin"))
                     .provider(AuthProvider.LOCAL)
                     .user(user)

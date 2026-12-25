@@ -1,6 +1,6 @@
-package com.hoang.hncstore_backend.iam.dto.auth.response;
+package com.hoang.hncstore_backend.auth.dto.response;
 
-import com.hoang.hncstore_backend.iam.dto.user.response.UserResponse;
+import com.hoang.hncstore_backend.iam.dto.response.UserResponse;
 import lombok.Builder;
 
 @Builder

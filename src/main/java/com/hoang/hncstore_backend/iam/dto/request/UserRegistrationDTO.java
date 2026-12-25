@@ -1,4 +1,4 @@
-package com.hoang.hncstore_backend.iam.dto.user.request;
+package com.hoang.hncstore_backend.iam.dto.request;
 
 public record UserRegistrationDTO(
         String phoneNumber,
