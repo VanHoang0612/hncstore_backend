@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/auth")
+@RequestMapping("${app.api.prefix}/auth")
 public class AuthController {
     private final AuthService authService;
     private final ResponseHelper responseHelper;

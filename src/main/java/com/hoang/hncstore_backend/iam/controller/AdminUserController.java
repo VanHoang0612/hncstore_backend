@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("admin/users")
+@RequestMapping("${app.api.prefix}/admin/users")
 public class AdminUserController {
     private final UserService userService;
     private final ResponseHelper responseHelper;

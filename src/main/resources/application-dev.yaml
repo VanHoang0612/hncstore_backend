@@ -38,6 +38,8 @@ spring:
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
 
 app:
+  api:
+    prefix: "/api/v1"
   oauth2:
     frontend-redirect-uri: ${APP_OAUTH2_FRONTEND_REDIRECT_URI:http://localhost:5173/oauth2/callback}
 
