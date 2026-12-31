@@ -30,9 +30,6 @@ public class UserCredential {
     @Column(nullable = true)
     String password;
 
-    @Column(unique = true)
-    String email;
-
     String providerId;
 
     @Enumerated(EnumType.STRING)
@@ -40,6 +37,7 @@ public class UserCredential {
     AuthProvider provider;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     CredentialStatus status;
 
     @ManyToOne(fetch = FetchType.LAZY)

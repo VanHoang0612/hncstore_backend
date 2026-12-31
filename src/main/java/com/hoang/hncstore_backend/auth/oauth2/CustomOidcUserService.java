@@ -65,7 +65,6 @@ public class CustomOidcUserService extends OidcUserService {
 
         if (!hasGoogleCredential) {
             UserCredential googleCredential = UserCredential.builder()
-                    .email(email)
                     .provider(AuthProvider.GOOGLE)
                     .providerId(providerUserId)
                     .user(user)
